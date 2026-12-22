@@ -176,12 +176,46 @@ class Instagram:
         return self.call(self.base + "media_publish", {"creation_id": cid})["id"]
 
 
+def check():
+    """Asks each service whether the keys are valid. Posts nothing."""
+    env = os.environ
+    ok = True
+    if env.get("TELEGRAM_BOT_TOKEN") and env.get("TELEGRAM_CHANNEL"):
+        try:
+            tg = Telegram(env["TELEGRAM_BOT_TOKEN"])
+            me = tg.call("getMe", {})
+            chat = tg.call("getChat", {"chat_id": env["TELEGRAM_CHANNEL"]})
+            member = tg.call("getChatMember", {"chat_id": env["TELEGRAM_CHANNEL"], "user_id": me["id"]})
+            may_post = member.get("status") == "creator" or (member.get("status") == "administrator" and member.get("can_post_messages"))
+            print(f"telegram: bot found, channel found (type {chat.get('type')}), bot role {member.get('status')}, may post: {bool(may_post)}")
+            ok = ok and bool(may_post)
+        except Exception as e:
+            ok = False
+            print(f"telegram: FAILED: {e}")
+    else:
+        print("telegram: TELEGRAM_BOT_TOKEN or TELEGRAM_CHANNEL is not set")
+    if env.get("IG_USER_ID") and env.get("IG_ACCESS_TOKEN"):
+        try:
+            ig = Instagram(env["IG_USER_ID"], env["IG_ACCESS_TOKEN"], env.get("IG_API_HOST", "graph.instagram.com"))
+            ig.call(ig.root + env["IG_USER_ID"], {"fields": "id"}, post=False)
+            print("instagram: account found, key accepted")
+        except Exception as e:
+            ok = False
+            print(f"instagram: FAILED: {e}")
+    else:
+        print("instagram: IG_USER_ID or IG_ACCESS_TOKEN is not set")
+    return 0 if ok else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--day", type=int)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", choices=["telegram", "instagram"])
+    ap.add_argument("--check", action="store_true", help="ask the services whether the keys work; sends nothing")
     args = ap.parse_args()
+    if args.check:
+        return check()
 
     schedule = json.loads((ROOT / "schedule.json").read_text(encoding="utf-8"))
     state_path = ROOT / "state.json"

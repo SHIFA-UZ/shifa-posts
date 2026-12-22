@@ -12,6 +12,10 @@ on:
         description: "Only show what would be posted"
         type: boolean
         default: false
+      check:
+        description: "Only check that the keys work (sends nothing)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -40,10 +44,12 @@ jobs:
           FTP_DIR: ${{ vars.FTP_DIR }}
           DAY: ${{ inputs.day }}
           DRY_RUN: ${{ inputs.dry_run }}
+          CHECK: ${{ inputs.check }}
         run: |
           args=()
           if [ -n "$DAY" ]; then args+=(--day "$DAY"); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          if [ "$CHECK" = "true" ]; then args+=(--check); fi
           [ -n "$IG_API_HOST" ] || unset IG_API_HOST
           python3 post.py "${args[@]}"
       - name: Remember what was posted

@@ -1,0 +1,29 @@
+{
+  "start_date": null,
+  "timezone_offset_hours": 5,
+  "hashtags": "#Shifa #shifokor #klinika",
+  "hold": {
+    "6": "poll result needed (votes, top answer, percent)",
+    "12": "three doctor quotes needed",
+    "13": "founder story in your words needed",
+    "14": "team photo and one line per person needed",
+    "24": "video needed (only the cover image exists)",
+    "30": "photo and text from the Halle day needed",
+    "35": "weekly build report needed",
+    "36": "your reason for one agent needed",
+    "42": "weekly build report needed",
+    "46": "video needed (only the cover image exists)",
+    "48": "three demo quotes needed",
+    "49": "weekly build report needed",
+    "50": "numbers for 50 days needed",
+    "60": "three lessons and the next plan needed"
+  },
+  "polls": {
+    "3": {"question": "Bir qabuldan keyin yozuvlarga necha daqiqa ketadi?", "options": ["5 daqiqagacha", "5–10 daqiqa", "10–20 daqiqa", "20 daqiqadan ko’p"]},
+    "11": {"question": "Bemor tarixini qayerda saqlaysiz?", "options": ["Qog’oz karta", "Excel yoki Word", "Maxsus dastur", "Telegram va telefon"]},
+    "19": {"question": "Qabul yozuvini AI yordamchi tayyorlasa, ishonarmidingiz?", "options": ["Ha, o’zim tekshirsam", "Yo’q", "Hali bilmayman"]},
+    "29": {"question": "Qabul oldidan bemor haqida 1 daqiqalik brifing kerakmi?", "options": ["Ha, har doim", "Faqat murakkab bemorda", "Yo’q"]},
+    "43": {"question": "Egizakda keyingi qaysi a’zoni chuqurlashtiraylik?", "options": ["Yurak", "O’pka", "Bo’g’imlar", "Boshqa (izohda yozing)"]}
+  },
+  "instagram_poll_note": "Ovoz berish Telegram kanalimizda. Javobingizni izohda ham yozishingiz mumkin."
+}

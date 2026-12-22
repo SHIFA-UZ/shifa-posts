@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Posts the day's Shifa post to the Telegram channel and to Instagram.
 
-Run once a day. The day number is counted from schedule.json "start_date"
-(day 1) in Tashkent time. A day on hold, or one whose caption still has a
+Run once a day. On schedule.json "start_date" (Tashkent time) each channel
+gets its "first_post"; every following day the next one. A day on hold, or one whose caption still has a
 [placeholder], is not posted; the admin gets a Telegram message instead.
 
   python3 post.py                 post today's day
@@ -199,45 +199,51 @@ def main():
             except Exception as e:  # a failed reminder must not hide the real result
                 print(f"could not message the admin: {e}")
 
-    day = args.day or today_day(schedule)
-    if day is None:
+    index = today_day(schedule)  # 1 on the start date
+    if args.day is None and index is None:
         print("schedule.json has no start_date: nothing to post.")
         return 0
-    if day < 1 or day > 60:
-        print(f"Day {day} is outside 1 to 60: nothing to post.")
-        return 0
 
-    # Reminder a day ahead, so a post on hold can still be filled in.
-    nxt = day + 1
-    if not args.day and nxt <= 60:
-        r = hold_reason(nxt, schedule, captions)
-        if r:
-            tell_admin(f"Shifa posts: tomorrow is day {nxt} and it is on hold: {r}.")
-
-    reason = hold_reason(day, schedule, captions)
-    if reason:
-        tell_admin(f"Shifa posts: day {day} was NOT posted, it is on hold: {reason}.")
-        return 0
-
-    images = images_for(day)
-    caption = captions[day] + "\n\n" + schedule.get("hashtags", "")
-    poll = schedule.get("polls", {}).get(str(day))
-    ig_caption = caption if not poll else captions[day] + "\n\n" + schedule["instagram_poll_note"] + "\n\n" + schedule.get("hashtags", "")
-    if len(caption) > TG_CAPTION_MAX or len(ig_caption) > IG_CAPTION_MAX:
-        tell_admin(f"Shifa posts: day {day} was NOT posted, the caption is too long ({len(caption)} characters).")
-        return 1
-
-    done = state["posted"].setdefault(str(day), {})
     failed = False
     channels = [args.only] if args.only else ["telegram", "instagram"]
-
     for channel in channels:
+        first = schedule.get("channels", {}).get(channel, {}).get("first_post", 1)
+        day = args.day or index + first - 1
+        if day < first or day > 60:
+            print(f"{channel}: post {day} is outside {first} to 60, nothing to post.")
+            continue
+
+        # Reminder a day ahead, so a post on hold can still be filled in.
+        if not args.day and day + 1 <= 60:
+            r = hold_reason(day + 1, schedule, captions)
+            if r:
+                tell_admin(f"Shifa posts: tomorrow {channel} gets post {day + 1} and it is on hold: {r}.")
+
+        reason = hold_reason(day, schedule, captions)
+        if reason:
+            tell_admin(f"Shifa posts: post {day} was NOT posted to {channel}, it is on hold: {reason}.")
+            continue
+
+        images = images_for(day)
+        tags = schedule.get("hashtags", "")
+        poll = schedule.get("polls", {}).get(str(day))
+        if channel == "instagram" and poll:
+            caption = captions[day] + "\n\n" + schedule["instagram_poll_note"] + "\n\n" + tags
+        else:
+            caption = captions[day] + "\n\n" + tags
+        limit = TG_CAPTION_MAX if channel == "telegram" else IG_CAPTION_MAX
+        if len(caption) > limit:
+            failed = True
+            tell_admin(f"Shifa posts: post {day} was NOT posted to {channel}, the caption is too long ({len(caption)} characters).")
+            continue
+
+        done = state["posted"].setdefault(str(day), {})
         if done.get(channel):
-            print(f"day {day}: {channel} already posted at {done[channel]}, skipping")
+            print(f"post {day}: {channel} already posted at {done[channel]}, skipping")
             continue
         if args.dry_run:
-            print(f"--- day {day} -> {channel}: {len(images)} image(s) {[p.name for p in images]}"
-                  f"{', poll' if poll and channel == 'telegram' else ''}\n{caption if channel == 'telegram' else ig_caption}\n")
+            print(f"--- post {day} -> {channel}: {len(images)} image(s) {[p.name for p in images]}"
+                  f"{', poll' if poll and channel == 'telegram' else ''}\n{caption}\n")
             continue
         try:
             if channel == "telegram":
@@ -252,13 +258,13 @@ def main():
                     ftp_upload(day, images)
                 base = env["IMAGE_BASE_URL"].rstrip("/")
                 urls = [f"{base}/{day:02d}/{p.name}" for p in images]
-                Instagram(env["IG_USER_ID"], env["IG_ACCESS_TOKEN"], env.get("IG_API_HOST", "graph.instagram.com")).post(urls, ig_caption)
+                Instagram(env["IG_USER_ID"], env["IG_ACCESS_TOKEN"], env.get("IG_API_HOST", "graph.instagram.com")).post(urls, caption)
             done[channel] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
             state_path.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
-            print(f"day {day}: posted to {channel}")
+            print(f"post {day}: posted to {channel}")
         except Exception as e:
             failed = True
-            tell_admin(f"Shifa posts: day {day} FAILED on {channel}: {e}")
+            tell_admin(f"Shifa posts: post {day} FAILED on {channel}: {e}")
     return 1 if failed else 0
 
 

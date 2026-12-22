@@ -10,7 +10,7 @@ Posts one prepared post a day to the Telegram channel and to Instagram, for the 
 
 ## Rules the script follows
 
-- Day 1 is `start_date` in `schedule.json` (`"2027-01-05"`). Without a start date nothing is posted.
+- On `start_date` in `schedule.json` each channel gets its `first_post` (Telegram 3, Instagram 1), then one post a day.
 - A day listed under `hold`, or whose caption still has a `[placeholder]`, is never posted. The admin gets a
   Telegram message the evening before and on the day. To release a day: put the real text into `captions.md`,
   replace its images in `posts/NN/`, and delete its line from `hold`.

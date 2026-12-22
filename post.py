@@ -147,10 +147,29 @@ def ftp_upload(day, images):
 
 
 class Instagram:
-    def __init__(self, user_id, token, host):
-        self.base = f"https://{host}/{user_id}/"
-        self.root = f"https://{host}/"
+    HOSTS = ("graph.instagram.com", "graph.facebook.com")
+
+    def __init__(self, user_id, token, host=None):
+        self.user_id = user_id
         self.token = token
+        self.use(host or self.HOSTS[0])
+        self.fixed = bool(host)
+
+    def use(self, host):
+        self.host = host
+        self.base = f"https://{host}/{self.user_id}/"
+        self.root = f"https://{host}/"
+
+    def connect(self):
+        """Finds the API host that accepts this key. Returns the account's username."""
+        errors = []
+        for host in ([self.host] if self.fixed else self.HOSTS):
+            self.use(host)
+            try:
+                return self.call(self.root + self.user_id, {"fields": "username"}, post=False).get("username", "?")
+            except Exception as e:
+                errors.append(f"{host}: {e}")
+        raise RuntimeError(" | ".join(errors))
 
     def call(self, url, params=None, post=True):
         params = dict(params or {}, access_token=self.token)
@@ -168,6 +187,7 @@ class Instagram:
         raise RuntimeError(f"Instagram container {container} not ready after 150 s")
 
     def post(self, urls, caption):
+        self.connect()
         if len(urls) == 1:
             cid = self.call(self.base + "media", {"image_url": urls[0], "caption": caption})["id"]
         else:
@@ -202,9 +222,10 @@ def check():
         print("telegram: TELEGRAM_BOT_TOKEN or TELEGRAM_CHANNEL is not set")
     if env.get("IG_USER_ID") and env.get("IG_ACCESS_TOKEN"):
         try:
-            ig = Instagram(env["IG_USER_ID"], env["IG_ACCESS_TOKEN"], env.get("IG_API_HOST", "graph.instagram.com"))
-            ig.call(ig.root + env["IG_USER_ID"], {"fields": "id"}, post=False)
-            print("instagram: account found, key accepted")
+            ig = Instagram(env["IG_USER_ID"], env["IG_ACCESS_TOKEN"], env.get("IG_API_HOST") or None)
+            name = ig.connect()
+            limit = ig.call(ig.base + "content_publishing_limit", {"fields": "quota_usage,config"}, post=False)
+            print(f"instagram: account {name} found on {ig.host}, key accepted, publishing limit readable: {limit.get('data')}")
         except Exception as e:
             ok = False
             print(f"instagram: FAILED: {e}")
@@ -298,7 +319,7 @@ def main():
                     ftp_upload(day, images)
                 base = env["IMAGE_BASE_URL"].rstrip("/")
                 urls = [f"{base}/{day:02d}/{p.name}" for p in images]
-                Instagram(env["IG_USER_ID"], env["IG_ACCESS_TOKEN"], env.get("IG_API_HOST", "graph.instagram.com")).post(urls, caption)
+                Instagram(env["IG_USER_ID"], env["IG_ACCESS_TOKEN"], env.get("IG_API_HOST") or None).post(urls, caption)
             done[channel] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
             state_path.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
             print(f"post {day}: posted to {channel}")

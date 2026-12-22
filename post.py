@@ -97,8 +97,14 @@ class Telegram:
         self.base = f"https://api.telegram.org/bot{token}/"
 
     def call(self, method, fields, files=None):
-        data, headers = multipart(fields, files or {})
-        res = http(self.base + method, data, headers)
+        try:
+            if files:
+                data, headers = multipart(fields, files)
+                res = http(self.base + method, data, headers)
+            else:
+                res = http(self.base + method, urllib.parse.urlencode(fields).encode("utf-8") if fields else None)
+        except RuntimeError as e:
+            raise RuntimeError(f"{method}: {e}") from None
         if not res.get("ok"):
             raise RuntimeError(f"Telegram {method}: {res}")
         return res["result"]

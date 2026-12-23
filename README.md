@@ -6,7 +6,7 @@ Posts one prepared post a day to the Telegram channel and to Instagram, for the 
 - `captions.md` the text under each day's post (`## N` starts day N)
 - `schedule.json` start date, days on hold, Telegram polls, hashtags
 - `state.json` what was already posted (written by the workflow; prevents a second posting)
-- `post.py` the script; `.github/workflows/daily-post.yml` runs it every day at 20:00 Tashkent time
+- `post.py` the script; `.github/workflows/daily-post.yml` runs it every day at about 20:00 Tashkent time (two starts, 19:53 and 20:23)
 
 ## Rules the script follows
 

@@ -2,7 +2,11 @@ name: Daily post
 
 on:
   schedule:
-    - cron: "0 15 * * *" # 20:00 in Tashkent (UTC+5)
+    # GitHub starts scheduled runs late, most of all on the full hour, and can skip one.
+    # Two starts off the hour: 19:53 Tashkent (UTC+5), and 20:23 as a second try.
+    # state.json makes the second one a no-op once the day is posted.
+    - cron: "53 14 * * *"
+    - cron: "23 15 * * *"
   workflow_dispatch:
     inputs:
       day:

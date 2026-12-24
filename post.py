@@ -265,6 +265,14 @@ def main():
         print("schedule.json has no start_date: nothing to post.")
         return 0
 
+    # GitHub can start a scheduled run hours late. One that starts outside the evening
+    # (19:00 to 23:59 local) would post at night, or post the next day's post early.
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and args.day is None:
+        local = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=schedule.get("timezone_offset_hours", 5))
+        if local.hour < 19:
+            tell_admin(f"Shifa posts: the scheduled run started at {local:%H:%M} local time, outside 19:00 to 23:59. Nothing was posted.")
+            return 0
+
     failed = False
     channels = [args.only] if args.only else ["telegram", "instagram"]
     for channel in channels:

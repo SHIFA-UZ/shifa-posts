@@ -38,11 +38,11 @@ Shu sizga tanishmi? Hamkasbingizga yuboring.
 
 ## 6
 
-Siz javob berdingiz, mana natija.
+So’rovnomada birinchi javoblar keldi.
 
-[OVOZLAR SONI] shifokor ovoz berdi. Eng ko’p javob: [VARIANT], [FOIZ]. [Bir jumla: natijada sizni nima hayron qoldirdi.]
+Hozircha eng ko’p javob: har bir qabuldan keyin yozuvlarga 5–10 daqiqa ketadi. Ovoz berganlar hali kam, shuning uchun xulosa chiqarmaymiz.
 
-Bu natija sizni hayron qoldirdimi? Izohda yozing.
+Hali ovoz bermagan bo’lsangiz, kanaldagi so’rovnomada ovoz bering.
 
 ## 7
 

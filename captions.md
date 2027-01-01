@@ -86,7 +86,7 @@ Bemor tarixini qayerda saqlaysiz: qog’oz kartada, Excel yoki Wordda, maxsus da
 
 12 kun davomida faqat muammo haqida yozdim. Mana shifokorlardan eshitganlarim.
 
-[1-fikr, ismsiz.] [2-fikr.] [3-fikr.]
+Ba’zilar: bemor tarixini qidirishga juda ko’p vaqt va kuch ketadi. Boshqalar: tarix qo’lda bo’lmaydi, tarixsiz ishlashga to’g’ri keladi.
 
 Javob bergan har biringizga rahmat. Ertadan boshlab: nega aynan biz shu muammo bilan shug’ullanyapmiz.
 

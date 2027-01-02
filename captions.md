@@ -92,11 +92,11 @@ Javob bergan har biringizga rahmat. Ertadan boshlab: nega aynan biz shu muammo b
 
 ## 13
 
-Shifa magistrlik ishidan boshlangan.
+Nega aynan shu muammo? Mening javobim shaxsiy.
 
-Men biotibbiyot muhandisiman, Berlin texnika universitetida o’qiganman. Magistrlik ishimda bitta savolga javob qidirdim: bemor tarixi bitta joyda va tartibli bo’lsa, nima o’zgaradi? [O’z so’zlaringiz bilan 2–3 jumla: g’oya qanday tug’ilgan.]
+Bu dunyodan o’zimiz bilan faqat yaxshi amallarimizni olib ketamiz. Shuning uchun maqsadim: imkon qadar ko’p yaxshilik qilish va qo’limdan kelganini to’liq ishga solish.
 
-2026-yil iyunda bu ish kompaniyaga aylandi. Savolingiz bo’lsa, izohda so’rang.
+So’nggi 7–8 yilda aviakosmik va avtomobil sanoati uchun raqamli egizaklar qurdim. Endi shu tajribani biotibbiyot muhandisligi bilimim bilan sog’liqni saqlashga olib kelyapman. Ishonamanki, bu odamlar sog’lig’iga katta foyda keltiradi.
 
 ## 14
 
